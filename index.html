@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Estimación por intervalo de confianza</title>
+<title>Intervalos de confianza resueltos</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
@@ -19,6 +19,10 @@
   --yellow:#f1cf6a;     /* tiza amarilla: 2.2.2 */
   --blue:#8fc9d6;       /* plumón azul: teoría */
   --red:#ea6350;        /* acción y advertencias */
+  --green:#7fd1a8;      /* 2.2.3 */
+  --pink:#e9a0c4;       /* 2.2.4 */
+  --sand:#e3c08f;       /* 2.2.5 */
+  --lilac:#b9a6f0;      /* 2.3.x */
   --font-display:'Bricolage Grotesque','Trebuchet MS',sans-serif;
   --font-body:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif;
   --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
@@ -69,6 +73,10 @@ a{color:var(--blue)}
 .jump[data-tone="blue"]{--tone:var(--blue)}
 .jump[data-tone="orange"]{--tone:var(--orange)}
 .jump[data-tone="yellow"]{--tone:var(--yellow)}
+.jump[data-tone="green"]{--tone:var(--green)}
+.jump[data-tone="pink"]{--tone:var(--pink)}
+.jump[data-tone="sand"]{--tone:var(--sand)}
+.jump[data-tone="lilac"]{--tone:var(--lilac)}
 .tool{background:var(--red);color:var(--ink)}
 .jump:hover,.tool:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
 .jump:active,.tool:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
@@ -86,6 +94,10 @@ a{color:var(--blue)}
 .frame[data-tone="orange"]{--tone:var(--orange)}
 .frame[data-tone="yellow"]{--tone:var(--yellow)}
 .frame[data-tone="blue"]{--tone:var(--blue)}
+.frame[data-tone="green"]{--tone:var(--green)}
+.frame[data-tone="pink"]{--tone:var(--pink)}
+.frame[data-tone="sand"]{--tone:var(--sand)}
+.frame[data-tone="lilac"]{--tone:var(--lilac)}
 .frame-head{display:grid;gap:10px;justify-items:start}
 .tag{
   font-family:var(--font-mono);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
@@ -138,6 +150,10 @@ a{color:var(--blue)}
 .toc li{--tone:var(--blue)}
 .toc li[data-tone="orange"]{--tone:var(--orange)}
 .toc li[data-tone="yellow"]{--tone:var(--yellow)}
+.toc li[data-tone="green"]{--tone:var(--green)}
+.toc li[data-tone="pink"]{--tone:var(--pink)}
+.toc li[data-tone="sand"]{--tone:var(--sand)}
+.toc li[data-tone="lilac"]{--tone:var(--lilac)}
 .toc a{display:block;padding:5px 9px;border-radius:8px;color:var(--chalk-dim);text-decoration:none;font-size:14px;line-height:1.3}
 .toc a:hover{background:var(--slate);color:var(--chalk)}
 .toc .sec{font-family:var(--font-display);font-weight:800;font-size:15.5px;color:var(--chalk);display:flex;gap:8px;align-items:center}
@@ -148,7 +164,7 @@ a{color:var(--blue)}
 .toc-toggle,.toc-backdrop{display:none}
 
 @media (min-width:1100px){
-  .layout{display:grid;grid-template-columns:250px minmax(0,800px);gap:28px;justify-content:center;padding-inline:16px}
+  .layout{display:grid;grid-template-columns:270px minmax(0,800px);gap:28px;justify-content:center;padding-inline:16px}
   .layout .page{margin:0;padding-left:0;padding-right:0}
   .toc{
     display:block;position:sticky;top:20px;align-self:start;margin-top:36px;
@@ -251,6 +267,11 @@ a{color:var(--blue)}
         <li><a href="#t-5">5 · Reglas de probabilidad</a></li>
         <li><a href="#t-6">6 · Máximo y mínimo</a></li>
         <li><a href="#t-7">7 · Derivar e integrar</a></li>
+        <li><a href="#t-8">8 · Cantidad pivotal</a></li>
+        <li><a href="#t-9">9 · Exponencial y χ²</a></li>
+        <li><a href="#t-10">10 · Método del pivote</a></li>
+        <li><a href="#t-11">11 · Despejes con raíces</a></li>
+        <li><a href="#t-12">12 · Unilaterales</a></li>
       </ol>
     </li>
     <li data-tone="orange"><a class="sec" href="#ej-221">Ejemplo 2.2.1</a>
@@ -266,6 +287,48 @@ a{color:var(--blue)}
         <li><a href="#c-222b2">b) Densidades de Y₁ y Y₂</a></li>
         <li><a href="#c-222b3">b) E(Y₂) y E(Y₁)</a></li>
         <li><a href="#c-222b4">b) Longitud esperada</a></li>
+        <li><a href="#c-222c">c) γ de [Y₁, Y₂]</a></li>
+        <li><a href="#c-222d">d) Longitud esperada de [Y₁, Y₂]</a></li>
+      </ol>
+    </li>
+    <li data-tone="green"><a class="sec" href="#ej-223">Ejemplo 2.2.3</a>
+      <ol>
+        <li><a href="#c-223a">a) X̄ − μ</a></li>
+        <li><a href="#c-223b">b) Estandarizado</a></li>
+        <li><a href="#c-223c">c) X̄ / μ</a></li>
+      </ol>
+    </li>
+    <li data-tone="pink"><a class="sec" href="#ej-224">Ejemplo 2.2.4</a>
+      <ol>
+        <li><a href="#c-224a">a) Yₙ / θ</a></li>
+        <li><a href="#c-224b">b) (Yₙ / θ)ⁿ</a></li>
+      </ol>
+    </li>
+    <li data-tone="sand"><a class="sec" href="#ej-225">Ejemplo 2.2.5</a>
+      <ol>
+        <li><a href="#c-225a">a) Un dato</a></li>
+        <li><a href="#c-225b">b) n datos y χ²</a></li>
+      </ol>
+    </li>
+    <li data-tone="lilac"><a class="sec" href="#ej-231">Ejemplo 2.3.1</a>
+      <ol>
+        <li><a href="#c-231a">Pivote y despeje</a></li>
+        <li><a href="#c-231b">Longitud mínima</a></li>
+      </ol>
+    </li>
+    <li data-tone="lilac"><a class="sec" href="#ej-232">Ejemplo 2.3.2</a>
+      <ol>
+        <li><a href="#c-232a">a) IC 90 % para θ</a></li>
+        <li><a href="#c-232b">b) IC para 1 − 1/θ</a></li>
+        <li><a href="#c-232c">c) Longitud mínima</a></li>
+        <li><a href="#c-232d">d) Con 90 %</a></li>
+      </ol>
+    </li>
+    <li data-tone="lilac"><a class="sec" href="#ej-233">Ejemplo 2.3.3</a>
+      <ol>
+        <li><a href="#c-233a">a) Pivote (Yₙ/θ)³ⁿ</a></li>
+        <li><a href="#c-233b">b) Pivote Yₙ/θ</a></li>
+        <li><a href="#c-233c">c) Longitud mínima</a></li>
       </ol>
     </li>
   </ol>
@@ -276,11 +339,17 @@ a{color:var(--blue)}
   <header class="top">
     <p class="eyebrow">UNALM · Teoría, ejemplos y ejercicios resueltos</p>
     <h1>Estimación de parámetros por <mark>intervalo de confianza</mark></h1>
-    <p class="lead">Ejemplos y ejercicios del curso del profesor <b>Huamaní</b> resueltos paso a paso, siguiendo lo visto en clase.</p>
+    <p class="lead">Ejemplos 2.2.1 a 2.3.3 del curso del profesor <b>Huamaní</b>, resueltos paso a paso. Toca cada planteamiento para ver su resolución.</p>
     <nav class="bar" aria-label="Secciones">
       <a class="jump" data-tone="blue" href="#teoria">Teoría</a>
-      <a class="jump" data-tone="orange" href="#ej-221">Ejemplo 2.2.1</a>
-      <a class="jump" data-tone="yellow" href="#ej-222">Ejemplo 2.2.2</a>
+      <a class="jump" data-tone="orange" href="#ej-221">2.2.1</a>
+      <a class="jump" data-tone="yellow" href="#ej-222">2.2.2</a>
+      <a class="jump" data-tone="green" href="#ej-223">2.2.3</a>
+      <a class="jump" data-tone="pink" href="#ej-224">2.2.4</a>
+      <a class="jump" data-tone="sand" href="#ej-225">2.2.5</a>
+      <a class="jump" data-tone="lilac" href="#ej-231">2.3.1</a>
+      <a class="jump" data-tone="lilac" href="#ej-232">2.3.2</a>
+      <a class="jump" data-tone="lilac" href="#ej-233">2.3.3</a>
       <span class="sep"></span>
       <button type="button" class="tool" id="open-all">Abrir todas</button>
       <button type="button" class="tool" id="close-all">Cerrar todas</button>
@@ -407,6 +476,74 @@ a{color:var(--blue)}
           </ul>
           <div class="eq">\[\left(u^2\right)' = 2u\,u' \qquad \int y^n\,dy = \frac{y^{n+1}}{n+1}\]</div>
           <div class="eq">\[a^2 - b^2 = (a-b)(a+b) \qquad a^3 - b^3 = (a-b)\left(a^2 + ab + b^2\right)\]</div>
+        </div>
+      </div>
+
+
+      <div class="t-row" id="t-8">
+        <div class="t-key"><span class="t-num">8</span><h3>Cantidad pivotal</h3><span class="used">2.2.3 a 2.3.3</span></div>
+        <div class="t-body">
+          <p>Un <b>pivote</b> \(Q = q(\mathbf X;\theta)\) compara lo que ves en la muestra con el parámetro desconocido. Su distribución es la misma para todo \(\theta\) y no depende de ningún parámetro desconocido (Def. 2.2.3).</p>
+          <ul>
+            <li>Su <b>fórmula</b> sí contiene a \(\theta\): por eso no es una estadística.</li>
+            <li>Su <b>distribución</b> no contiene a \(\theta\): por eso le puedes poner límites con una tabla.</li>
+            <li>Si \(\theta\) es <b>centro</b> (mueve los datos), se resta: \(\bar X - \mu\). Si \(\theta\) es <b>escala</b> (estira los datos), se divide: \(Y_n/\theta\), \(X/\theta\).</li>
+          </ul>
+          <p><b>Cómo comprobar:</b> calcula la distribución (media y varianza, o la acumulada \(F_Q(q)\)) y revisa que no quede \(\theta\) ni otro parámetro desconocido.</p>
+        </div>
+      </div>
+
+      <div class="t-row" id="t-9">
+        <div class="t-key"><span class="t-num">9</span><h3>Exponencial y chi-cuadrado</h3><span class="used">2.2.5</span></div>
+        <div class="t-body">
+          <p><b>Exponencial con media \(\theta\):</b> modela tiempos de espera. Las esperas cortas son comunes y las largas raras.</p>
+          <div class="eq">\[f(x) = \tfrac1\theta e^{-x/\theta},\quad F(x) = 1 - e^{-x/\theta},\quad E(X) = \theta,\quad \text{Var}(X) = \theta^2\]</div>
+          <p><b>Chi-cuadrado \(\chi^2_{(k)}\):</b> una suma de \(k\) normales estándar al cuadrado. Es una familia con tabla, elegida por sus grados de libertad.</p>
+          <ul>
+            <li>Solo toma valores positivos. Media \(= k\), varianza \(= 2k\).</li>
+            <li>Al sumar chi-cuadrados independientes, se suman los grados de libertad.</li>
+            <li>No es simétrica: los dos límites de la tabla se buscan por separado. Con 20 g.l. y 95 %: 9.591 y 34.170.</li>
+          </ul>
+          <div class="eq">\[\frac{2X_i}{\theta} \sim \chi^2_{(2)} \qquad\Rightarrow\qquad \frac{2\sum X_i}{\theta} \sim \chi^2_{(2n)}\]</div>
+        </div>
+      </div>
+
+      <div class="t-row" id="t-10">
+        <div class="t-key"><span class="t-num">10</span><h3>Método del pivote</h3><span class="used">2.3.1 a 2.3.3</span></div>
+        <div class="t-body">
+          <p>Receta de tres pasos: <b>pivote → límites → despeje</b> (Sección 2.3).</p>
+          <ol style="margin:0;padding-left:1.2em;display:grid;gap:6px">
+            <li><b>Pivote:</b> elegir \(Q\), con distribución conocida.</li>
+            <li><b>Límites:</b> buscar \(q_1, q_2\), que no dependan de parámetros, con \(P(q_1 \le Q \le q_2) = 1 - \alpha\).</li>
+            <li><b>Despeje:</b> reescribir \(q_1 \le Q \le q_2\) como \(T_1(\mathbf X) \le \theta \le T_2(\mathbf X)\).</li>
+          </ol>
+          <p>Hay muchas parejas \(q_1, q_2\) con la misma confianza. Cada una da un intervalo distinto: es una <b>familia</b>. Se busca el de <b>menor longitud</b> (o menor longitud esperada, si es aleatoria).</p>
+          <p><b>Idea para el más corto:</b> poner \(q_1, q_2\) donde la densidad del pivote es más alta. Ahí se junta el área pedida en el menor ancho.</p>
+        </div>
+      </div>
+
+      <div class="t-row" id="t-11">
+        <div class="t-key"><span class="t-num">11</span><h3>Despejes con inversos y raíces</h3><span class="used">2.3.2 · 2.3.3</span></div>
+        <div class="t-body">
+          <ul>
+            <li><b>Inverso:</b> con números positivos, tomar \(1/\cdot\) voltea la desigualdad. \(2 &lt; 5\), pero \(\tfrac12 &gt; \tfrac15\).</li>
+            <li><b>Raíz n-ésima:</b> para quitar una potencia \(n\), se eleva a \(1/n\). Con positivos, el signo no cambia.</li>
+            <li><b>Cuantil sin tabla:</b> si \(F_Q(q) = q^n\), el cuantil 0.05 sale de \(a^n = 0.05\), es decir \(a = 0.05^{1/n}\).</li>
+          </ul>
+          <div class="eq">\[a \le \frac{Y_n}{\theta} \le b \quad\Longleftrightarrow\quad \frac{Y_n}{b} \le \theta \le \frac{Y_n}{a}\]</div>
+          <p>El límite <b>de abajo</b> del intervalo usa el cuantil <b>grande</b> (\(b\)), por el volteo.</p>
+        </div>
+      </div>
+
+      <div class="t-row" id="t-12">
+        <div class="t-key"><span class="t-num">12</span><h3>Intervalos unilaterales</h3><span class="used">Def. 2.3.1</span></div>
+        <div class="t-body">
+          <p>A veces solo interesa un lado: "\(\theta\) es al menos tanto" o "a lo más tanto".</p>
+          <ul>
+            <li><b>Inferior:</b> \([T_1(\mathbf X), +\infty)\), con \(P(T_1 \le \theta) = 1 - \alpha\).</li>
+            <li><b>Superior:</b> \((-\infty, T_2(\mathbf X)]\), con \(P(\theta \le T_2) = 1 - \alpha\).</li>
+          </ul>
+          <p>Todo el \(\alpha\) va a una sola cola. Ejemplo: con 20 g.l., la χ² deja el 5 % a la derecha de 31.41.</p>
         </div>
       </div>
 
@@ -737,10 +874,526 @@ a{color:var(--blue)}
         </div>
       </article>
 
+
+      <article class="card" id="c-222c">
+        <div class="face front" role="button" tabindex="0" aria-expanded="false" aria-controls="c-222c-back">
+          <div class="face-top"><span class="tag">2.2.2 · c)</span><span class="cta" aria-hidden="true">Ver resolución</span></div>
+          <h3>Halle \(\gamma\) si \(P_\theta(Y_1 \le \theta \le Y_2) = \gamma\)</h3>
+          <p class="ask">Ahora el intervalo va del dato menor al dato mayor: \([Y_1, Y_2]\).</p>
+          <p class="hint"><b>Pista:</b> el intervalo falla solo si los dos datos caen del mismo lado de \(\theta\). Revisa también si \(\theta\) cae dentro del rectángulo.</p>
+        </div>
+        <div class="face back" id="c-222c-back">
+          <div class="face-top"><span class="tag">2.2.2 · c) Resolución</span><button type="button" class="btn-back">Volver al planteamiento</button></div>
+          <ol class="steps">
+            <li><div><p><b>Cuándo falla.</b> Si los dos datos caen a la izquierda de \(\theta\), el mayor queda antes de \(\theta\). Si caen a la derecha, el menor queda después. Se calcula por complemento:</p>
+              <div class="eq">\[\gamma = 1 - [F(\theta)]^2 - [1 - F(\theta)]^2\]</div></div></li>
+            <li><div><p><b>¿\(\theta\) está dentro del rectángulo?</b> Los datos viven alrededor de \(4\theta\), no de \(\theta\).</p>
+              <div class="eq">\[4\theta - \tfrac12 &lt; \theta &lt; 4\theta + \tfrac12 \quad\Longleftrightarrow\quad -\tfrac16 &lt; \theta &lt; \tfrac16\]</div></div></li>
+            <li><div><p><b>Evaluar \(F\) en \(\theta\)</b>, con \(F(y) = y - 4\theta + \tfrac12\):</p>
+              <div class="eq">\[F(\theta) = \tfrac12 - 3\theta \qquad 1 - F(\theta) = \tfrac12 + 3\theta\]</div></div></li>
+            <li><div><p><b>Reemplazar y desarrollar</b> los binomios al cuadrado. Los \(3\theta\) se cancelan.</p>
+              <div class="eq">\[\gamma = 1 - \left(\tfrac14 - 3\theta + 9\theta^2\right) - \left(\tfrac14 + 3\theta + 9\theta^2\right) = \tfrac12 - 18\theta^2\]</div></div></li>
+            <li><div><p><b>Fuera del rectángulo</b> (\(|\theta| \ge \tfrac16\)), los dos datos quedan siempre del mismo lado de \(\theta\): el intervalo nunca acierta.</p></div></li>
+          </ol>
+          <div class="result">
+            <p class="label">Resultado</p>
+            <p class="big">\(P_\theta(Y_1 \le \theta \le Y_2) = \begin{cases} \tfrac12 - 18\theta^2, & |\theta| &lt; \tfrac16 \\ 0, & \text{en otro caso} \end{cases}\)</p>
+            <p>Depende de \(\theta\). El coeficiente de confianza es el peor caso: \(\gamma = \inf_\theta P_\theta(\cdot) = 0\).</p>
+          </div>
+          <div class="note">
+            <p class="label">Por qué sale tan bajo</p>
+            <p>El intervalo \([Y_1, Y_2]\) rodea a \(4\theta\), el centro de los datos, no a \(\theta\). Por eso en las partes a) y b) los límites se dividían entre 4.</p>
+          </div>
+          <button type="button" class="btn-back btn-bottom">Cerrar resolución</button>
+        </div>
+      </article>
+
+      <article class="card" id="c-222d">
+        <div class="face front" role="button" tabindex="0" aria-expanded="false" aria-controls="c-222d-back">
+          <div class="face-top"><span class="tag">2.2.2 · d)</span><span class="cta" aria-hidden="true">Ver resolución</span></div>
+          <h3>Obtenga la longitud esperada del intervalo \([Y_1, Y_2]\)</h3>
+          <div class="eq">\[E(Y_2) = 4\theta + \tfrac16 \qquad E(Y_1) = 4\theta - \tfrac16\]</div>
+          <p class="hint"><b>Pista:</b> el promedio de una resta es la resta de los promedios.</p>
+        </div>
+        <div class="face back" id="c-222d-back">
+          <div class="face-top"><span class="tag">2.2.2 · d) Resolución</span><button type="button" class="btn-back">Volver al planteamiento</button></div>
+          <ol class="steps">
+            <li><div><p><b>Longitud:</b> \(L = Y_2 - Y_1\). Es aleatoria: depende de qué tan separados salgan los datos.</p></div></li>
+            <li><div><p><b>Esperanza:</b> se usan los promedios de la parte b). Los \(4\theta\) se cancelan.</p>
+              <div class="eq">\[E(L) = E(Y_2) - E(Y_1) = \left(4\theta + \tfrac16\right) - \left(4\theta - \tfrac16\right) = \tfrac13\]</div></div></li>
+          </ol>
+          <div class="result">
+            <p class="label">Resultado</p>
+            <p class="big">\(E(L) = \dfrac13\)</p>
+            <p>Comparado con el intervalo de a) y b): este es más largo (\(\tfrac13\) contra \(\tfrac{7}{48}\)) y aun así atrapa peor a \(\theta\).</p>
+          </div>
+          <button type="button" class="btn-back btn-bottom">Cerrar resolución</button>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ================= 2.2.3 ================= -->
+  <section class="frame" id="ej-223" data-tone="green">
+    <div class="frame-head">
+      <span class="tag">Ejemplo 2.2.3</span>
+      <h2>¿Es o no es pivote? Población normal</h2>
     </div>
 
-    <p class="foot">Los incisos c) y d) del material, con el intervalo \([Y_1, Y_2]\), no se resolvieron en esa clase.</p>
+    <div class="given">
+      <p class="label">Enunciado</p>
+      <p>Sea \(X_1, \dots, X_n\) una muestra aleatoria de una población \(N(\mu, 20)\): \(\mu\) desconocida y \(\sigma^2 = 20\) conocida. Determine si cada función es una cantidad pivotal.</p>
+      <p class="hint"><b>Dato de partida:</b> \(\bar X \sim N\!\left(\mu, \tfrac{20}{n}\right)\). Sumar o restar un número mueve la media. Multiplicar o dividir por \(c\) multiplica la media por \(c\) y la varianza por \(c^2\).</p>
+    </div>
+
+    <div class="cards">
+
+      <article class="card" id="c-223a">
+        <div class="face front" role="button" tabindex="0" aria-expanded="false" aria-controls="c-223a-back">
+          <div class="face-top"><span class="tag">2.2.3 · a)</span><span class="cta" aria-hidden="true">Ver resolución</span></div>
+          <h3>\(Q = \bar X - \mu\)</h3>
+          <p class="ask">¿Su distribución depende de algún parámetro desconocido?</p>
+        </div>
+        <div class="face back" id="c-223a-back">
+          <div class="face-top"><span class="tag">2.2.3 · a) Resolución</span><button type="button" class="btn-back">Volver al planteamiento</button></div>
+          <ol class="steps">
+            <li><div><p><b>Restar \(\mu\)</b> mueve el centro de \(\mu\) a 0. El ancho no cambia.</p>
+              <div class="eq">\[\bar X - \mu \sim N\!\left(0, \tfrac{20}{n}\right)\]</div></div></li>
+            <li><div><p><b>Revisar:</b> no aparece \(\mu\). El 20 es dato y \(n\) es conocido.</p></div></li>
+          </ol>
+          <div class="result"><p class="label">Resultado</p><p class="big">Sí es pivote.</p><p>Funciona porque la varianza (20) es conocida.</p></div>
+          <button type="button" class="btn-back btn-bottom">Cerrar resolución</button>
+        </div>
+      </article>
+
+      <article class="card" id="c-223b">
+        <div class="face front" role="button" tabindex="0" aria-expanded="false" aria-controls="c-223b-back">
+          <div class="face-top"><span class="tag">2.2.3 · b)</span><span class="cta" aria-hidden="true">Ver resolución</span></div>
+          <h3>\(Q = \dfrac{(\bar X - \mu)\sqrt n}{\sqrt{20}}\)</h3>
+          <p class="hint"><b>Pista:</b> parte de la a) y multiplica por \(\sqrt n/\sqrt{20}\).</p>
+        </div>
+        <div class="face back" id="c-223b-back">
+          <div class="face-top"><span class="tag">2.2.3 · b) Resolución</span><button type="button" class="btn-back">Volver al planteamiento</button></div>
+          <ol class="steps">
+            <li><div><p><b>Media:</b> \(0 \times \tfrac{\sqrt n}{\sqrt{20}} = 0\).</p></div></li>
+            <li><div><p><b>Varianza:</b> se multiplica por el número al cuadrado.</p>
+              <div class="eq">\[\left(\frac{\sqrt n}{\sqrt{20}}\right)^2 \cdot \frac{20}{n} = \frac{n}{20}\cdot\frac{20}{n} = 1\]</div></div></li>
+          </ol>
+          <div class="result"><p class="label">Resultado</p><p class="big">\(Q \sim N(0,1)\): sí es pivote.</p><p>Es el pivote de la tabla Z, el mismo del 2.2.1 con \(\sigma = \sqrt{20}\).</p></div>
+          <button type="button" class="btn-back btn-bottom">Cerrar resolución</button>
+        </div>
+      </article>
+
+      <article class="card" id="c-223c">
+        <div class="face front" role="button" tabindex="0" aria-expanded="false" aria-controls="c-223c-back">
+          <div class="face-top"><span class="tag">2.2.3 · c)</span><span class="cta" aria-hidden="true">Ver resolución</span></div>
+          <h3>\(Q = \dfrac{\bar X}{\mu}\), con \(\mu \neq 0\)</h3>
+          <p class="hint"><b>Pista:</b> dividir entre \(\mu\) es multiplicar por \(1/\mu\).</p>
+        </div>
+        <div class="face back" id="c-223c-back">
+          <div class="face-top"><span class="tag">2.2.3 · c) Resolución</span><button type="button" class="btn-back">Volver al planteamiento</button></div>
+          <ol class="steps">
+            <li><div><p><b>Media:</b> \(\mu \cdot \tfrac1\mu = 1\).</p></div></li>
+            <li><div><p><b>Varianza:</b></p>
+              <div class="eq">\[\frac{20}{n}\cdot\frac{1}{\mu^2} = \frac{20}{n\mu^2}\]</div></div></li>
+            <li><div><p><b>Revisar:</b> \(\mu\), que es desconocido, quedó en la varianza.</p></div></li>
+          </ol>
+          <div class="result"><p class="label">Resultado</p><p class="big">No es pivote.</p><p>\(\tfrac{\bar X}{\mu} \sim N\!\left(1, \tfrac{20}{n\mu^2}\right)\) depende de \(\mu\).</p></div>
+          <div class="note"><p class="label">Cuidado</p><p>En la normal, \(\mu\) es centro: se borra <b>restando</b>. Dividir arregla el centro pero mete a \(\mu\) en el ancho.</p></div>
+          <button type="button" class="btn-back btn-bottom">Cerrar resolución</button>
+        </div>
+      </article>
+
+    </div>
   </section>
+
+  <!-- ================= 2.2.4 ================= -->
+  <section class="frame" id="ej-224" data-tone="pink">
+    <div class="frame-head">
+      <span class="tag">Ejemplo 2.2.4</span>
+      <h2>Pivotes en una población uniforme</h2>
+    </div>
+
+    <div class="given">
+      <p class="label">Enunciado</p>
+      <p>Sea \(X_1, \dots, X_n\) una muestra aleatoria de una población \(U(0, \theta)\), \(\theta &gt; 0\), y sea \(Y_n = \max\{X_1, \dots, X_n\}\).</p>
+      <div class="eq">\[f_X(x) = \frac1\theta,\quad F_X(x) = \frac{x}{\theta},\qquad 0 &lt; x &lt; \theta\]</div>
+      <p class="hint"><b>Dato de partida:</b> el máximo es menor o igual que \(y\) solo si todos los datos lo son, así que \(F_{Y_n}(y) = [F_X(y)]^n = \left(\tfrac{y}{\theta}\right)^n\).</p>
+    </div>
+
+    <div class="cards">
+
+      <article class="card" id="c-224a">
+        <div class="face front" role="button" tabindex="0" aria-expanded="false" aria-controls="c-224a-back">
+          <div class="face-top"><span class="tag">2.2.4 · a)</span><span class="cta" aria-hidden="true">Ver resolución</span></div>
+          <h3>¿Es \(Q = \dfrac{Y_n}{\theta}\) una cantidad pivotal?</h3>
+          <p class="hint"><b>Pista:</b> calcula \(F_Q(q) = P\left(\tfrac{Y_n}{\theta} \le q\right)\) y despeja \(Y_n\).</p>
+        </div>
+        <div class="face back" id="c-224a-back">
+          <div class="face-top"><span class="tag">2.2.4 · a) Resolución</span><button type="button" class="btn-back">Volver al planteamiento</button></div>
+          <ol class="steps">
+            <li><div><p><b>Rango:</b> como \(0 &lt; Y_n &lt; \theta\), se tiene \(0 &lt; Q &lt; 1\).</p></div></li>
+            <li><div><p><b>Acumulada de \(Q\).</b> Se multiplica por \(\theta &gt; 0\) y se usa la acumulada del máximo:</p>
+              <div class="eq">\[F_Q(q) = P\!\left(\frac{Y_n}{\theta} \le q\right) = P(Y_n \le \theta q) = F_{Y_n}(\theta q) = \left(\frac{\theta q}{\theta}\right)^n = q^n\]</div></div></li>
+            <li><div><p><b>Densidad</b> (derivando): \(f_Q(q) = n q^{n-1}\), para \(0 &lt; q &lt; 1\).</p></div></li>
+          </ol>
+          <div class="result"><p class="label">Resultado</p><p class="big">\(F_Q(q) = q^n\): sí es pivote.</p><p>Ni la acumulada ni su rango dependen de \(\theta\).</p></div>
+          <div class="note"><p class="label">Cuidado</p><p>La fórmula de \(Q\) tiene \(\theta\), pero su distribución no. Eso es lo que define un pivote.</p></div>
+          <button type="button" class="btn-back btn-bottom">Cerrar resolución</button>
+        </div>
+      </article>
+
+      <article class="card" id="c-224b">
+        <div class="face front" role="button" tabindex="0" aria-expanded="false" aria-controls="c-224b-back">
+          <div class="face-top"><span class="tag">2.2.4 · b)</span><span class="cta" aria-hidden="true">Ver resolución</span></div>
+          <h3>¿Es \(T = \left(\dfrac{Y_n}{\theta}\right)^n\) una cantidad pivotal?</h3>
+          <p class="hint"><b>Pista:</b> \(T = Q^n\). Quita la potencia con la raíz n-ésima.</p>
+        </div>
+        <div class="face back" id="c-224b-back">
+          <div class="face-top"><span class="tag">2.2.4 · b) Resolución</span><button type="button" class="btn-back">Volver al planteamiento</button></div>
+          <ol class="steps">
+            <li><div><p><b>Acumulada de \(T\)</b>, para \(0 &lt; t &lt; 1\). Con positivos, la raíz no cambia el signo:</p>
+              <div class="eq">\[F_T(t) = P(Q^n \le t) = P\!\left(Q \le t^{1/n}\right) = F_Q\!\left(t^{1/n}\right) = \left(t^{1/n}\right)^n = t\]</div></div></li>
+            <li><div><p><b>Reconocer:</b> una acumulada igual a \(t\) entre 0 y 1 es la de la uniforme \(U(0,1)\). Su densidad es 1.</p></div></li>
+          </ol>
+          <div class="result"><p class="label">Resultado</p><p class="big">\(T = \left(\tfrac{Y_n}{\theta}\right)^n \sim U(0,1)\): sí es pivote.</p></div>
+          <button type="button" class="btn-back btn-bottom">Cerrar resolución</button>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ================= 2.2.5 ================= -->
+  <section class="frame" id="ej-225" data-tone="sand">
+    <div class="frame-head">
+      <span class="tag">Ejemplo 2.2.5</span>
+      <h2>Pivotes en una población exponencial</h2>
+    </div>
+
+    <div class="given">
+      <p class="label">Enunciado</p>
+      <p>Sea \(X_1, \dots, X_n\) una muestra aleatoria de una población exponencial con media \(\theta &gt; 0\):</p>
+      <div class="eq">\[f_X(x;\theta) = \frac1\theta\, e^{-x/\theta},\qquad x &gt; 0\]</div>
+      <p class="hint"><b>Dato de partida:</b> integrando la densidad, \(F_X(x) = 1 - e^{-x/\theta}\). Aquí \(\theta\) es escala: se divide entre \(\theta\).</p>
+    </div>
+
+    <div class="cards">
+
+      <article class="card" id="c-225a">
+        <div class="face front" role="button" tabindex="0" aria-expanded="false" aria-controls="c-225a-back">
+          <div class="face-top"><span class="tag">2.2.5 · a)</span><span class="cta" aria-hidden="true">Ver resolución</span></div>
+          <h3>Si \(n = 1\), halle una cantidad pivotal apropiada</h3>
+          <p class="hint"><b>Pista:</b> propón \(T = X_1/\theta\) y calcula su acumulada.</p>
+        </div>
+        <div class="face back" id="c-225a-back">
+          <div class="face-top"><span class="tag">2.2.5 · a) Resolución</span><button type="button" class="btn-back">Volver al planteamiento</button></div>
+          <ol class="steps">
+            <li><div><p><b>Acumulada de \(F_X\)</b>, con la regla \(\int e^{ku}du = \tfrac{e^{ku}}{k}\). El \(\tfrac1\theta\) de afuera se cancela con el \(\theta\) de la regla:</p>
+              <div class="eq">\[F_X(x) = \int_0^x \tfrac1\theta e^{-u/\theta}du = \Big[-e^{-u/\theta}\Big]_0^x = 1 - e^{-x/\theta}\]</div></div></li>
+            <li><div><p><b>Candidato:</b> \(T = \tfrac{X_1}{\theta}\). Se despeja \(X_1\) y se evalúa \(F_X\) en \(\theta t\):</p>
+              <div class="eq">\[F_T(t) = P\!\left(\frac{X_1}{\theta} \le t\right) = P(X_1 \le \theta t) = 1 - e^{-\theta t/\theta} = 1 - e^{-t}\]</div></div></li>
+          </ol>
+          <div class="result"><p class="label">Resultado</p><p class="big">\(T = \tfrac{X_1}{\theta} \sim \text{Exp}(1)\): es pivote.</p><p>Su acumulada \(1 - e^{-t}\) no tiene \(\theta\).</p></div>
+          <button type="button" class="btn-back btn-bottom">Cerrar resolución</button>
+        </div>
+      </article>
+
+      <article class="card" id="c-225b">
+        <div class="face front" role="button" tabindex="0" aria-expanded="false" aria-controls="c-225b-back">
+          <div class="face-top"><span class="tag">2.2.5 · b)</span><span class="cta" aria-hidden="true">Ver resolución</span></div>
+          <h3>Para cualquier \(n\), halle una cantidad pivotal apropiada</h3>
+          <p class="hint"><b>Pista:</b> usa todos los datos. Multiplica cada \(X_i/\theta\) por 2 para caer en una tabla.</p>
+        </div>
+        <div class="face back" id="c-225b-back">
+          <div class="face-top"><span class="tag">2.2.5 · b) Resolución</span><button type="button" class="btn-back">Volver al planteamiento</button></div>
+          <ol class="steps">
+            <li><div><p><b>Cada dato.</b> Despejando y evaluando \(F_X\) en \(\tfrac{\theta t}{2}\):</p>
+              <div class="eq">\[P\!\left(\frac{2X_i}{\theta} \le t\right) = P\!\left(X_i \le \frac{\theta t}{2}\right) = 1 - e^{-t/2}\]</div>
+              <p class="why">\(1 - e^{-t/2}\) es la acumulada de la \(\chi^2_{(2)}\). Así, \(\tfrac{2X_i}{\theta} \sim \chi^2_{(2)}\).</p></div></li>
+            <li><div><p><b>Sumar los \(n\) datos.</b> Al sumar chi-cuadrados independientes se suman los grados de libertad: \(2 + 2 + \cdots + 2 = 2n\).</p>
+              <div class="eq">\[T = \frac{2}{\theta}\sum_{i=1}^n X_i = \frac{2n\bar X}{\theta} \sim \chi^2_{(2n)}\]</div></div></li>
+          </ol>
+          <div class="result"><p class="label">Resultado</p><p class="big">\(T = \dfrac{2\sum X_i}{\theta} \sim \chi^2_{(2n)}\): es pivote.</p><p>\(\tfrac{\bar X}{\theta}\) también es pivote, pero no tiene tabla. Multiplicar por \(2n\) lo lleva a la tabla χ².</p></div>
+          <button type="button" class="btn-back btn-bottom">Cerrar resolución</button>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+
+  <!-- ================= 2.3.1 ================= -->
+  <section class="frame" id="ej-231" data-tone="lilac">
+    <div class="frame-head">
+      <span class="tag">Ejemplo 2.3.1</span>
+      <h2>Intervalo de longitud mínima para la media</h2>
+      <p class="sub">Desde aquí se <b>construyen</b> intervalos con la receta pivote → límites → despeje (teoría 10).</p>
+    </div>
+
+    <div class="given">
+      <p class="label">Enunciado</p>
+      <p>Sea \(X_1, \dots, X_n\) una muestra aleatoria de \(N(\mu, \sigma^2)\), con \(\sigma^2\) conocida. Encuentre, por el método del pivote, un intervalo para \(\mu\) de longitud mínima y coeficiente \(1 - \alpha\).</p>
+    </div>
+
+    <div class="cards">
+
+      <article class="card" id="c-231a">
+        <div class="face front" role="button" tabindex="0" aria-expanded="false" aria-controls="c-231a-back">
+          <div class="face-top"><span class="tag">2.3.1 · paso 1</span><span class="cta" aria-hidden="true">Ver resolución</span></div>
+          <h3>Pivote, límites \(q_1, q_2\) y despeje</h3>
+          <p class="ask">Con límites generales \(q_1 &lt; q_2\), ¿qué intervalo para \(\mu\) sale y cuánto mide?</p>
+          <p class="hint"><b>Pista:</b> al despejar \(\mu\) se multiplica por \(-1\): los límites se cruzan.</p>
+        </div>
+        <div class="face back" id="c-231a-back">
+          <div class="face-top"><span class="tag">2.3.1 · paso 1</span><button type="button" class="btn-back">Volver al planteamiento</button></div>
+          <ol class="steps">
+            <li><div><p><b>Pivote:</b></p>
+              <div class="eq">\[Q = \frac{\bar X - \mu}{\sigma/\sqrt n} \sim N(0,1)\]</div></div></li>
+            <li><div><p><b>Límites:</b> cualquier pareja con \(\Phi(q_2) - \Phi(q_1) = 1 - \alpha\), donde \(\Phi\) es la acumulada de la tabla Z.</p></div></li>
+            <li><div><p><b>Despeje:</b></p>
+              <div class="eq">\[P\!\left(\bar X - q_2\frac{\sigma}{\sqrt n} \le \mu \le \bar X - q_1\frac{\sigma}{\sqrt n}\right) = 1 - \alpha\]</div></div></li>
+            <li><div><p><b>Longitud:</b> superior menos inferior.</p>
+              <div class="eq">\[L = \frac{\sigma}{\sqrt n}\,(q_2 - q_1)\]</div></div></li>
+          </ol>
+          <div class="result"><p class="label">Resultado</p><p>Hay una familia de intervalos, uno por cada pareja \(q_1, q_2\). Como \(\sigma/\sqrt n\) es constante, el más corto es el que hace <b>\(q_2 - q_1\) mínimo</b>.</p></div>
+          <button type="button" class="btn-back btn-bottom">Cerrar resolución</button>
+        </div>
+      </article>
+
+      <article class="card" id="c-231b">
+        <div class="face front" role="button" tabindex="0" aria-expanded="false" aria-controls="c-231b-back">
+          <div class="face-top"><span class="tag">2.3.1 · paso 2</span><span class="cta" aria-hidden="true">Ver resolución</span></div>
+          <h3>¿Qué pareja \(q_1, q_2\) da la longitud mínima?</h3>
+          <p class="ask">Minimiza \(q_2 - q_1\) con la condición \(\Phi(q_2) - \Phi(q_1) = 1 - \alpha\).</p>
+          <p class="hint"><b>Pista:</b> trata \(q_2\) como función de \(q_1\) y deriva la condición.</p>
+        </div>
+        <div class="face back" id="c-231b-back">
+          <div class="face-top"><span class="tag">2.3.1 · paso 2</span><button type="button" class="btn-back">Volver al planteamiento</button></div>
+          <ol class="steps">
+            <li><div><p><b>Derivar la longitud</b> respecto de \(q_1\) e igualar a 0:</p>
+              <div class="eq">\[\frac{dL}{dq_1} = \frac{\sigma}{\sqrt n}\left(\frac{dq_2}{dq_1} - 1\right) = 0 \ \Rightarrow\ \frac{dq_2}{dq_1} = 1\]</div></div></li>
+            <li><div><p><b>Derivar la condición.</b> La derivada de \(\Phi\) es la densidad \(\varphi\) (regla de la cadena en el primer término):</p>
+              <div class="eq">\[\varphi(q_2)\frac{dq_2}{dq_1} - \varphi(q_1) = 0 \ \Rightarrow\ \varphi(q_2) = \varphi(q_1)\]</div></div></li>
+            <li><div><p><b>Misma altura.</b> Con la fórmula de la normal, \(e^{-q_2^2/2} = e^{-q_1^2/2}\), así que \(q_2^2 = q_1^2\). Como \(q_1 &lt; q_2\):</p>
+              <div class="eq">\[q_1 = -q_2\]</div></div></li>
+            <li><div><p><b>Reemplazar en la condición.</b> Por simetría, \(\Phi(q_2) - \Phi(-q_2) = 2\Phi(q_2) - 1 = 1 - \alpha\):</p>
+              <div class="eq">\[\Phi(q_2) = 1 - \tfrac\alpha2 \ \Rightarrow\ q_2 = z_{1-\alpha/2},\quad q_1 = -z_{1-\alpha/2}\]</div></div></li>
+          </ol>
+          <div class="result"><p class="label">Resultado</p>
+            <p class="big">\(\left[\bar X - z_{1-\alpha/2}\dfrac{\sigma}{\sqrt n},\ \bar X + z_{1-\alpha/2}\dfrac{\sigma}{\sqrt n}\right]\)</p>
+            <p>Longitud mínima: \(L_{\min} = 2z_{1-\alpha/2}\,\sigma/\sqrt n\). Con 95 %, \(z = 1.96\).</p></div>
+          <div class="note"><p class="label">La idea en una frase</p><p>Para juntar el 95 % del área en el menor ancho, los límites van donde la campana es más alta: el centro. Como es simétrica, quedan en \(\pm z\).</p></div>
+          <button type="button" class="btn-back btn-bottom">Cerrar resolución</button>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ================= 2.3.2 ================= -->
+  <section class="frame" id="ej-232" data-tone="lilac">
+    <div class="frame-head">
+      <span class="tag">Ejemplo 2.3.2</span>
+      <h2>Intervalo para el parámetro de una uniforme</h2>
+    </div>
+
+    <div class="given">
+      <p class="label">Enunciado</p>
+      <p>Sea \(X_1, \dots, X_n\) una muestra aleatoria de \(U(0, \theta)\), \(\theta &gt; 0\), y \(Y_n = \max\{X_1, \dots, X_n\}\).</p>
+      <p class="hint"><b>Dato de partida (2.2.4):</b> \(Q = \tfrac{Y_n}{\theta}\) es pivote, con \(F_Q(q) = q^n\) y \(f_Q(q) = nq^{n-1}\), \(0 &lt; q &lt; 1\). No tiene tabla: los cuantiles se calculan con raíces.</p>
+    </div>
+
+    <div class="cards">
+
+      <article class="card" id="c-232a">
+        <div class="face front" role="button" tabindex="0" aria-expanded="false" aria-controls="c-232a-back">
+          <div class="face-top"><span class="tag">2.3.2 · a)</span><span class="cta" aria-hidden="true">Ver resolución</span></div>
+          <h3>Construya un intervalo de confianza del 90 % para \(\theta\)</h3>
+          <p class="hint"><b>Pista:</b> deja 5 % en cada cola: \(a^n = 0.05\) y \(b^n = 0.95\).</p>
+        </div>
+        <div class="face back" id="c-232a-back">
+          <div class="face-top"><span class="tag">2.3.2 · a) Resolución</span><button type="button" class="btn-back">Volver al planteamiento</button></div>
+          <ol class="steps">
+            <li><div><p><b>Límites</b> con la acumulada \(q^n\):</p>
+              <div class="eq">\[a^n = 0.05 \Rightarrow a = 0.05^{1/n} \qquad b^n = 0.95 \Rightarrow b = 0.95^{1/n}\]</div></div></li>
+            <li><div><p><b>Probabilidad del pivote:</b></p>
+              <div class="eq">\[P\!\left(0.05^{1/n} \le \frac{Y_n}{\theta} \le 0.95^{1/n}\right) = 0.95 - 0.05 = 0.90\]</div></div></li>
+            <li><div><p><b>Despeje.</b> Al tomar inversos la desigualdad se voltea; luego se multiplica por \(Y_n\):</p>
+              <div class="eq">\[P\!\left(\frac{Y_n}{0.95^{1/n}} \le \theta \le \frac{Y_n}{0.05^{1/n}}\right) = 0.90\]</div></div></li>
+          </ol>
+          <div class="result"><p class="label">Resultado</p>
+            <p class="big">\(I(\mathbf X) = \left[\dfrac{Y_n}{0.95^{1/n}},\ \dfrac{Y_n}{0.05^{1/n}}\right]\)</p>
+            <p>Con números: \(n = 5\), \(y_n = 8.2\) da \([8.28;\ 14.93]\), de longitud 6.64.</p></div>
+          <div class="note"><p class="label">Cuidado</p><p>El límite inferior usa el cuantil grande (0.95), por el volteo al tomar inversos.</p></div>
+          <button type="button" class="btn-back btn-bottom">Cerrar resolución</button>
+        </div>
+      </article>
+
+      <article class="card" id="c-232b">
+        <div class="face front" role="button" tabindex="0" aria-expanded="false" aria-controls="c-232b-back">
+          <div class="face-top"><span class="tag">2.3.2 · b)</span><span class="cta" aria-hidden="true">Ver resolución</span></div>
+          <h3>Encuentre un intervalo del 90 % para \(1 - \dfrac1\theta\)</h3>
+          <p class="hint"><b>Pista:</b> si una función es creciente, aplícala a los dos extremos del intervalo de a).</p>
+        </div>
+        <div class="face back" id="c-232b-back">
+          <div class="face-top"><span class="tag">2.3.2 · b) Resolución</span><button type="button" class="btn-back">Volver al planteamiento</button></div>
+          <ol class="steps">
+            <li><div><p><b>La función crece.</b> \(g(\theta) = 1 - \tfrac1\theta\) tiene derivada \(g'(\theta) = \tfrac{1}{\theta^2} &gt; 0\). Una función creciente conserva el orden.</p></div></li>
+            <li><div><p><b>Aplicarla a los extremos.</b> Por ejemplo, \(1/\theta\) del extremo inferior es \(\tfrac{0.95^{1/n}}{Y_n}\):</p>
+              <div class="eq">\[P\!\left(1 - \frac{0.95^{1/n}}{Y_n} \le 1 - \frac1\theta \le 1 - \frac{0.05^{1/n}}{Y_n}\right) = 0.90\]</div></div></li>
+          </ol>
+          <div class="result"><p class="label">Resultado</p>
+            <p class="big">\(\left[1 - \dfrac{0.95^{1/n}}{Y_n},\ 1 - \dfrac{0.05^{1/n}}{Y_n}\right]\)</p>
+            <p>Con \(n = 5\), \(y_n = 8.2\): \([0.879;\ 0.933]\).</p></div>
+          <div class="note"><p class="label">Cuidado</p><p>Si la función fuera decreciente, los extremos se intercambiarían.</p></div>
+          <button type="button" class="btn-back btn-bottom">Cerrar resolución</button>
+        </div>
+      </article>
+
+      <article class="card" id="c-232c">
+        <div class="face front" role="button" tabindex="0" aria-expanded="false" aria-controls="c-232c-back">
+          <div class="face-top"><span class="tag">2.3.2 · c)</span><span class="cta" aria-hidden="true">Ver resolución</span></div>
+          <h3>Intervalo de longitud mínima para \(\theta\), coeficiente \(1 - \alpha\)</h3>
+          <p class="ask">Dentro de la familia \(\left[\tfrac{Y_n}{b}, \tfrac{Y_n}{a}\right]\) con \(b^n - a^n = 1 - \alpha\).</p>
+          <p class="hint"><b>Pista:</b> trata \(a\) como función de \(b\) y mira el signo de \(\tfrac{dL}{db}\).</p>
+        </div>
+        <div class="face back" id="c-232c-back">
+          <div class="face-top"><span class="tag">2.3.2 · c) Resolución</span><button type="button" class="btn-back">Volver al planteamiento</button></div>
+          <ol class="steps">
+            <li><div><p><b>Familia y longitud:</b> con \(0 &lt; a &lt; b \le 1\),</p>
+              <div class="eq">\[P\!\left(a \le \frac{Y_n}{\theta} \le b\right) = \int_a^b nq^{n-1}dq = b^n - a^n = 1 - \alpha,\qquad L = Y_n\left(\frac1a - \frac1b\right)\]</div></div></li>
+            <li><div><p><b>Derivar la condición</b> respecto de \(b\):</p>
+              <div class="eq">\[nb^{n-1} - na^{n-1}\frac{da}{db} = 0 \ \Rightarrow\ \frac{da}{db} = \left(\frac ba\right)^{n-1}\]</div></div></li>
+            <li><div><p><b>Derivar la longitud.</b> La derivada de \(1/a\) es \(-\tfrac{1}{a^2}\tfrac{da}{db}\):</p>
+              <div class="eq">\[\frac{dL}{db} = Y_n\left(\frac{1}{b^2} - \frac{1}{a^2}\frac{da}{db}\right) = Y_n\,\frac{a^{n+1} - b^{n+1}}{b^2 a^{n+1}} &lt; 0\]</div>
+              <p class="why">Es negativa porque \(a &lt; b\). La longitud baja siempre que \(b\) sube, así que \(b\) se lleva a su máximo: \(b = 1\).</p></div></li>
+            <li><div><p><b>Calcular \(a\):</b></p>
+              <div class="eq">\[1 - a^n = 1 - \alpha \ \Rightarrow\ a = \alpha^{1/n}\]</div></div></li>
+          </ol>
+          <div class="result"><p class="label">Resultado</p>
+            <p class="big">\(I_{\min}(\mathbf X) = \left[Y_n,\ \dfrac{Y_n}{\alpha^{1/n}}\right]\)</p>
+            <p>\(L_{\min} = Y_n\left(\alpha^{-1/n} - 1\right)\). Como \(E(Y_n) = \tfrac{n\theta}{n+1}\), \(E(L_{\min}) = \tfrac{n\theta}{n+1}\left(\alpha^{-1/n} - 1\right)\).</p></div>
+          <div class="note"><p class="label">La idea en una frase</p><p>La densidad \(nq^{n-1}\) es más alta cerca de 1. Para juntar el área en el menor ancho, el intervalo del pivote se pega a 1.</p></div>
+          <button type="button" class="btn-back btn-bottom">Cerrar resolución</button>
+        </div>
+      </article>
+
+      <article class="card" id="c-232d">
+        <div class="face front" role="button" tabindex="0" aria-expanded="false" aria-controls="c-232d-back">
+          <div class="face-top"><span class="tag">2.3.2 · d)</span><span class="cta" aria-hidden="true">Ver resolución</span></div>
+          <h3>El intervalo de longitud mínima de c) con 90 % de confianza</h3>
+          <p class="hint"><b>Pista:</b> 90 % significa \(\alpha = 0.10\).</p>
+        </div>
+        <div class="face back" id="c-232d-back">
+          <div class="face-top"><span class="tag">2.3.2 · d) Resolución</span><button type="button" class="btn-back">Volver al planteamiento</button></div>
+          <ol class="steps">
+            <li><div><p><b>Reemplazar \(\alpha = 0.10\)</b> en el resultado de c):</p>
+              <div class="eq">\[I_{\min}(\mathbf X) = \left[Y_n,\ \frac{Y_n}{0.10^{1/n}}\right]\]</div></div></li>
+            <li><div><p><b>Verificar con la densidad del máximo.</b> Se busca \(k(\theta)\) con \(P(k(\theta) \le Y_n \le \theta) = 0.90\):</p>
+              <div class="eq">\[\int_{k}^{\theta}\frac{ny^{n-1}}{\theta^n}dy = 1 - \left(\frac{k}{\theta}\right)^n = 0.90 \ \Rightarrow\ k = \theta\,0.10^{1/n}\]</div>
+              <p class="why">\(\theta\,0.10^{1/n} \le Y_n \le \theta\) es lo mismo que \(Y_n \le \theta \le Y_n/0.10^{1/n}\).</p></div></li>
+          </ol>
+          <div class="result"><p class="label">Resultado</p>
+            <p class="big">\(\left[Y_n,\ \dfrac{Y_n}{0.10^{1/n}}\right]\)</p>
+            <p>Con \(n = 5\), \(y_n = 8.2\): \([8.20;\ 13.00]\), de longitud 4.80. Es más corto que el de a), que medía 6.64.</p></div>
+          <button type="button" class="btn-back btn-bottom">Cerrar resolución</button>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ================= 2.3.3 ================= -->
+  <section class="frame" id="ej-233" data-tone="lilac">
+    <div class="frame-head">
+      <span class="tag">Ejemplo 2.3.3</span>
+      <h2>Intervalos con el máximo, otra densidad</h2>
+      <p class="sub">Es el 2.3.2 con \(3n\) en lugar de \(n\).</p>
+    </div>
+
+    <div class="given">
+      <p class="label">Enunciado</p>
+      <p>Sea \(X_1, \dots, X_n\) una muestra aleatoria con densidad</p>
+      <div class="eq">\[f_X(x;\theta) = \frac{3x^2}{\theta^3},\quad 0 &lt; x &lt; \theta,\qquad Y_n = \max\{X_1,\dots,X_n\}\]</div>
+      <p class="hint"><b>Datos de partida:</b> \(F_X(x) = \int_0^x \tfrac{3u^2}{\theta^3}du = \left(\tfrac x\theta\right)^3\). Para el máximo, \(F_{Y_n}(y) = \left(\tfrac y\theta\right)^{3n}\) y \(f_{Y_n}(y) = \tfrac{3ny^{3n-1}}{\theta^{3n}}\).</p>
+    </div>
+
+    <div class="cards">
+
+      <article class="card" id="c-233a">
+        <div class="face front" role="button" tabindex="0" aria-expanded="false" aria-controls="c-233a-back">
+          <div class="face-top"><span class="tag">2.3.3 · a)</span><span class="cta" aria-hidden="true">Ver resolución</span></div>
+          <h3>Intervalo del 90 % para \(\theta\) con el pivote \(T = \left(\dfrac{Y_n}{\theta}\right)^{3n}\)</h3>
+          <p class="hint"><b>Pista:</b> como en el 2.2.4 b), \(T\) resulta uniforme en (0, 1).</p>
+        </div>
+        <div class="face back" id="c-233a-back">
+          <div class="face-top"><span class="tag">2.3.3 · a) Resolución</span><button type="button" class="btn-back">Volver al planteamiento</button></div>
+          <ol class="steps">
+            <li><div><p><b>Distribución de \(T\)</b>, para \(0 &lt; t &lt; 1\):</p>
+              <div class="eq">\[F_T(t) = P\!\left(Y_n \le \theta\, t^{1/(3n)}\right) = \left(t^{1/(3n)}\right)^{3n} = t \ \Rightarrow\ T \sim U(0,1)\]</div></div></li>
+            <li><div><p><b>Límites:</b> en la uniforme, los cuantiles son los mismos números: 0.05 y 0.95.</p>
+              <div class="eq">\[P\!\left(0.05 \le \left(\frac{Y_n}{\theta}\right)^{3n} \le 0.95\right) = 0.90\]</div></div></li>
+            <li><div><p><b>Despeje:</b> raíz de orden \(3n\), luego inversos (se voltea) y por \(Y_n\).</p>
+              <div class="eq">\[P\!\left(\frac{Y_n}{0.95^{1/(3n)}} \le \theta \le \frac{Y_n}{0.05^{1/(3n)}}\right) = 0.90\]</div></div></li>
+          </ol>
+          <div class="result"><p class="label">Resultado</p>
+            <p class="big">\(\left[\dfrac{Y_n}{0.95^{1/(3n)}},\ \dfrac{Y_n}{0.05^{1/(3n)}}\right]\)</p>
+            <p>Con \(n = 5\), \(y_n = 8.2\): \([8.23;\ 10.01]\).</p></div>
+          <button type="button" class="btn-back btn-bottom">Cerrar resolución</button>
+        </div>
+      </article>
+
+      <article class="card" id="c-233b">
+        <div class="face front" role="button" tabindex="0" aria-expanded="false" aria-controls="c-233b-back">
+          <div class="face-top"><span class="tag">2.3.3 · b)</span><span class="cta" aria-hidden="true">Ver resolución</span></div>
+          <h3>Intervalo del 90 % con el pivote \(Q = \dfrac{Y_n}{\theta}\)</h3>
+          <p class="hint"><b>Pista:</b> calcula \(F_Q(q)\) y busca los cuantiles 0.05 y 0.95 con raíces.</p>
+        </div>
+        <div class="face back" id="c-233b-back">
+          <div class="face-top"><span class="tag">2.3.3 · b) Resolución</span><button type="button" class="btn-back">Volver al planteamiento</button></div>
+          <ol class="steps">
+            <li><div><p><b>Distribución de \(Q\):</b></p>
+              <div class="eq">\[F_Q(q) = P(Y_n \le \theta q) = q^{3n},\qquad 0 &lt; q &lt; 1\]</div></div></li>
+            <li><div><p><b>Límites:</b> \(a^{3n} = 0.05\) y \(b^{3n} = 0.95\), así que \(a = 0.05^{1/(3n)}\) y \(b = 0.95^{1/(3n)}\).</p></div></li>
+            <li><div><p><b>Despeje:</b></p>
+              <div class="eq">\[P\!\left(\frac{Y_n}{0.95^{1/(3n)}} \le \theta \le \frac{Y_n}{0.05^{1/(3n)}}\right) = 0.90\]</div></div></li>
+          </ol>
+          <div class="result"><p class="label">Resultado</p>
+            <p class="big">El mismo intervalo de a).</p>
+            <p>\(T = Q^{3n}\): son el mismo pivote escrito de dos formas. Con colas iguales, dan el mismo intervalo.</p></div>
+          <button type="button" class="btn-back btn-bottom">Cerrar resolución</button>
+        </div>
+      </article>
+
+      <article class="card" id="c-233c">
+        <div class="face front" role="button" tabindex="0" aria-expanded="false" aria-controls="c-233c-back">
+          <div class="face-top"><span class="tag">2.3.3 · c)</span><span class="cta" aria-hidden="true">Ver resolución</span></div>
+          <h3>Intervalo del 90 % de longitud mínima dentro de la familia \(\left[\tfrac{Y_n}{b}, \tfrac{Y_n}{a}\right]\)</h3>
+          <p class="hint"><b>Pista:</b> repite el 2.3.2 c) con \(3n\) en lugar de \(n\).</p>
+        </div>
+        <div class="face back" id="c-233c-back">
+          <div class="face-top"><span class="tag">2.3.3 · c) Resolución</span><button type="button" class="btn-back">Volver al planteamiento</button></div>
+          <ol class="steps">
+            <li><div><p><b>Condición y longitud:</b></p>
+              <div class="eq">\[b^{3n} - a^{3n} = 0.90,\qquad L = Y_n\left(\frac1a - \frac1b\right)\]</div></div></li>
+            <li><div><p><b>Derivar:</b> de la condición, \(\tfrac{da}{db} = \left(\tfrac ba\right)^{3n-1}\). Entonces</p>
+              <div class="eq">\[\frac{dL}{db} = Y_n\,\frac{a^{3n+1} - b^{3n+1}}{b^2 a^{3n+1}} &lt; 0\]</div></div></li>
+            <li><div><p><b>Conclusión:</b> la longitud baja al subir \(b\). El mínimo está en \(b = 1\), y \(1 - a^{3n} = 0.90\) da \(a = 0.10^{1/(3n)}\).</p></div></li>
+            <li><div><p><b>Verificar el coeficiente:</b></p>
+              <div class="eq">\[P\!\left(Y_n \le \theta \le \frac{Y_n}{0.10^{1/(3n)}}\right) = 1 - \left(0.10^{1/(3n)}\right)^{3n} = 0.90\]</div></div></li>
+          </ol>
+          <div class="result"><p class="label">Resultado</p>
+            <p class="big">\(I_{\min}(\mathbf X) = \left[Y_n,\ \dfrac{Y_n}{0.10^{1/(3n)}}\right]\)</p>
+            <p>Con \(n = 5\), \(y_n = 8.2\): \([8.20;\ 9.56]\), más corto que el de a).</p></div>
+          <button type="button" class="btn-back btn-bottom">Cerrar resolución</button>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
 
 </div>
 </div>
